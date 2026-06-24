@@ -33,6 +33,10 @@ class InMemoryRequestStore(RequestStore):
     def list_requests(self) -> list[RequestSubmissionResult]:
         return list(self._requests)
 
+    def clear(self) -> None:
+        self._counter = count(1)
+        self._requests.clear()
+
 
 class HttpRequestStore(RequestStore):
     def __init__(self, endpoint: str, api_key: str = "") -> None:

@@ -201,6 +201,7 @@ class ConversationManager:
 
         request = GuestRequest(
             room_number=session.memory.room_number,
+            caller_extension=session.memory.caller_extension,
             request_summary=pending.request_summary,
             department=pending.department,
             item_or_issue=pending.item_or_issue,

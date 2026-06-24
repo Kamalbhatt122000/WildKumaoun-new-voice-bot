@@ -45,6 +45,10 @@ Optional environment variables:
 - `WILDKUMAON_GEMINI_VOICE`
 - `WILDKUMAON_GEMINI_TTS_MODEL`
 - `WILDKUMAON_GUEST_REQUEST_LOG`
+- `WILDKUMAON_LIVEKIT_AGENT_NAME`
+- `WILDKUMAON_LIVEKIT_ROOM_PREFIX`
+- `WILDKUMAON_PBX_SHARED_SECRET`
+- `WILDKUMAON_EXTENSION_ROOM_MAP`
 
 Current default:
 
@@ -68,6 +72,47 @@ For non-voice testing, the existing FastAPI app is still available:
 ```bash
 uvicorn app.api:app --reload
 ```
+
+### PBX Start API
+
+The backend can now dispatch the deployed LiveKit voice agent on PBX call start.
+
+Required setup:
+
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
+- `WILDKUMAON_LIVEKIT_AGENT_NAME` must match the deployed agent name
+- `WILDKUMAON_EXTENSION_ROOM_MAP` should map PBX extensions to room numbers
+
+Middleware start-call endpoint:
+
+```http
+POST /api/v1/pbx/calls/start
+X-PBX-Secret: <optional shared secret>
+Content-Type: application/json
+```
+
+```json
+{
+  "call_id": "call-123",
+  "extension": "203"
+}
+```
+
+Response includes the LiveKit room and join token for the PBX bridge:
+
+- `livekit_url`
+- `livekit_room_name`
+- `livekit_participant_identity`
+- `livekit_participant_token`
+- `livekit_agent_name`
+- `livekit_dispatch_id`
+
+Expected PBX bridge flow:
+
+1. Middleware calls `/api/v1/pbx/calls/start`.
+2. Backend creates the LiveKit room and dispatches the deployed agent.
+3. Middleware joins the returned room using the returned participant token.
+4. The agent waits for that participant, then speaks the welcome message.
 
 ## Notes
 

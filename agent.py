@@ -200,6 +200,7 @@ async def entrypoint(ctx: JobContext) -> None:
         tts=_build_gemini_tts(voice_name),
     )
 
+    await ctx.wait_for_participant()
     await session.start(room=ctx.room, agent=assistant)
     await session.say(WELCOME_MESSAGE, allow_interruptions=True)
 

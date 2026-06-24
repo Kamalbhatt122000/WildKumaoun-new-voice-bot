@@ -124,7 +124,7 @@ HUMAN_ASSISTANCE_RESPONSE = "Certainly. I will notify our staff to assist you sh
 
 FOLLOW_UP_PROMPT = "Is there anything else I can help you with?"
 
-MISSING_ROOM_FOLLOW_UP = "I will be ready to forward this as soon as I have your room number."
+MISSING_ROOM_FOLLOW_UP = "Please share your room number so I can forward the request."
 
 CLARIFICATION_PROMPT = "Could you briefly tell me what assistance you need?"
 
