@@ -10,7 +10,7 @@ Python implementation of the WildKumaon guest assistant with two usable surfaces
 The main entrypoint is [agent.py](D:/WildKumaoun_New_Voice_Bot/agent.py). It:
 
 - uses LiveKit Agents with the Google Gemini realtime plugin
-- plays the exact required WildKumaon welcome message at session start
+- plays the required WildKumaon welcome message through Gemini TTS at session start
 - keeps room-number and prior-request memory inside the agent session
 - uses tools to store room numbers and create structured hotel service requests
 - logs requests locally to `runtime/guest_requests.jsonl` instead of calling a hotel backend
@@ -38,27 +38,28 @@ Required environment variables:
 - `LIVEKIT_API_KEY`
 - `LIVEKIT_API_SECRET`
 - `GOOGLE_API_KEY`
-- `ELEVEN_API_KEY`
 
 Optional environment variables:
 
 - `WILDKUMAON_GEMINI_MODEL`
 - `WILDKUMAON_GEMINI_VOICE`
-- `WILDKUMAON_ELEVENLABS_MODEL`
-- `WILDKUMAON_ELEVENLABS_VOICE_ID`
-- `WILDKUMAON_ELEVENLABS_LANGUAGE`
+- `WILDKUMAON_GEMINI_TTS_MODEL`
 - `WILDKUMAON_GUEST_REQUEST_LOG`
 
 Current default:
 
 - `WILDKUMAON_GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025`
+- `WILDKUMAON_GEMINI_TTS_MODEL=gemini-3.1-flash-tts-preview`
 
-This project currently uses Gemini Live in `["AUDIO"]` response mode with ElevenLabs TTS attached to the `AgentSession` for explicit `session.say(...)` speech paths.
+This project now uses Gemini only: Gemini Live for the realtime conversation model and Gemini TTS for explicit server-triggered speech such as the opening welcome. ElevenLabs is no longer required.
 
-If you switch to `WILDKUMAON_GEMINI_MODEL=gemini-3.1-flash-live-preview`:
+The Gemini TTS path reuses `WILDKUMAON_GEMINI_VOICE`, so explicit `session.say(...)` turns and realtime conversation use the same configured Gemini voice name.
 
-- do not send `enable_affective_dialog` or `proactivity`; Gemini 3.1 Live does not currently support them
-- expect partial LiveKit `AgentSession` limitations because the current Google realtime plugin marks `generate_reply()` incompatible with this model, which can affect server-triggered follow-up turns such as some tool continuations
+If you want to keep `WILDKUMAON_GEMINI_MODEL=gemini-3.1-flash-live-preview`:
+
+- that is supported for the realtime conversation path
+- the installed LiveKit Google realtime plugin still marks `generate_reply()` incompatible with that model
+- this project avoids that limitation by using Gemini TTS for `session.say(...)` turns instead of `generate_reply()`
 
 ## Local API
 

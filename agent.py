@@ -20,13 +20,6 @@ LanguageUsed = Literal["english", "hindi", "mixed", "unknown"]
 
 load_dotenv()
 
-try:
-    from livekit.plugins import elevenlabs as elevenlabs_plugin
-    ELEVENLABS_IMPORT_ERROR = None
-except ImportError as exc:
-    elevenlabs_plugin = None
-    ELEVENLABS_IMPORT_ERROR = exc
-
 
 def _require_env(name: str) -> str:
     value = os.getenv(name, "").strip()
@@ -35,25 +28,14 @@ def _require_env(name: str) -> str:
     return value
 
 
-def _normalize_provider_env() -> None:
-    if not os.getenv("ELEVEN_API_KEY") and os.getenv("ELEVENLABS_API_KEY"):
-        os.environ["ELEVEN_API_KEY"] = os.environ["ELEVENLABS_API_KEY"]
-
-
-def _build_tts():
-    _normalize_provider_env()
-    _require_env("ELEVEN_API_KEY")
-
-    if elevenlabs_plugin is None:
-        raise RuntimeError(
-            "ElevenLabs TTS plugin is not installed. Run: pip install livekit-plugins-elevenlabs~=1.6"
-        ) from ELEVENLABS_IMPORT_ERROR
-
-    return elevenlabs_plugin.TTS(
-        model=os.getenv("WILDKUMAON_ELEVENLABS_MODEL", "eleven_multilingual_v2"),
-        voice_id=os.getenv("WILDKUMAON_ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb"),
-        language=os.getenv("WILDKUMAON_ELEVENLABS_LANGUAGE", "en"),
+def _build_gemini_tts(voice_name: str) -> google.beta.GeminiTTS:
+    _require_env("GOOGLE_API_KEY")
+    return google.beta.GeminiTTS(
+        model=os.getenv("WILDKUMAON_GEMINI_TTS_MODEL", "gemini-3.1-flash-tts-preview"),
+        voice_name=voice_name,
+        instructions="Say the text exactly as written. Do not omit, add, or paraphrase any words.",
     )
+
 
 logger = logging.getLogger("wildkumaon.livekit")
 logger.setLevel(logging.INFO)
@@ -215,7 +197,7 @@ async def entrypoint(ctx: JobContext) -> None:
     session = AgentSession(
         vad=ctx.proc.userdata["vad"],
         llm=_build_realtime_model(model_name, voice_name),
-        tts=_build_tts(),
+        tts=_build_gemini_tts(voice_name),
     )
 
     await session.start(room=ctx.room, agent=assistant)
