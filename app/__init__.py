@@ -1,0 +1,1 @@
+"""WildKumaon guest assistant package."""
